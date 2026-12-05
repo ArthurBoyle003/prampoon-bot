@@ -61,7 +61,7 @@ SYSTEM_INSTRUCTION = """
 - หากผู้เล่นถามเรื่องระบบในเกมที่ยังไม่ได้ระบุไว้ ให้ตอบตามตรงแบบน่ารักๆ ว่าข้อมูลส่วนนี้ทีมงานยังไม่ได้แจ้งพร่ำพูนไว้ รอติดตามประกาศในเซิร์ฟอีกทีนะคับ
 """.strip()
 
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-3.5-flash-lite"
 MAX_HISTORY_PER_CHANNEL = 15
 COOLDOWN_SECONDS = 2.5
 
