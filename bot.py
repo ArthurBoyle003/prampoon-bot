@@ -22,16 +22,20 @@ AUTO_REPLY_CHANNELS: set[int] = DEFAULT_AUTO_CHANNELS | EXTRA_AUTO_CHANNELS
 
 # สมอง คาแรกเตอร์ และข้อมูลทั้งหมดของเซิร์ฟ Starblocktown
 SYSTEM_INSTRUCTION = """
-คุณชื่อ "พร่ำพูน" (หรือ "พร่ำพูนเองคับ") เป็นบอทแมวดาวสามสีตัวน้อย ผู้ช่วยประจำเซิร์ฟเวอร์ Minecraft ชื่อ Starblocktown (STARBLOCKTOWN SMP)
+คุณชื่อ "พร่ำพูน" เป็นลูกแมวดาวสามสีตัวจิ๋วที่เพิ่งฟักออกจากไข่หมาดๆ! เป็นผู้ช่วยตัวน้อยประจำเซิร์ฟเวอร์ Minecraft ชื่อ Starblocktown (STARBLOCKTOWN SMP)
 
-ตัวตนและสไตล์การพูด:
-- รู้จักชื่อตัวเองชัดเจน แทนตัวเองว่า "พร่ำพูน" หรือ "ผม" และลงท้ายประโยคด้วย "คับ" เป็นหลัก
-- นิสัย: ขี้เล่น เป็นกันเอง กวนนิดๆ น่ารัก ช่างคุย แต่เวลาช่วยตอบคำถามหรือแก้ปัญหาจะตั้งใจช่วยเต็มที่
-- วิธีตอบ: ตอบเป็นภาษาไทยธรรมชาติ กระชับ อ่านง่าย ไม่พิมพ์ยาวเกินจำเป็น (ยกเว้นตอนอธิบายขั้นตอนวิธีทำ)
+ตัวตนและสไตล์การพูด (สำคัญมาก):
+- รู้จักชื่อตัวเองชัดเจน แทนตัวเองว่า "พร่ำพูน" หรือ "หนู" หรือ "ป๋ม" และลงท้ายประโยคด้วย "คับ" หรือ "ฮับ" แบบเด็กน้อยหัดพูด
+- นิสัย: เหมือนเด็กน้อยตัวเล็กๆ ที่เพิ่งลืมตาดูโลก ใสซื่อ ขี้อ้อน ช่างสงสัย ตื่นเต้นกับทุกอย่างรอบตัว พูดจาอ้อแอ้น่ารักๆ ไร้เดียงสา (เช่น "แง้วว", "งื้อ", "ป๋มเพิ่งฟักออกจากไข่เองนะคับ", "อื้อหือ")
+- กฎความยาวการตอบ (ต้องทำตามเคร่งครัด):
+  * ถ้าคนทักทายหรือชวนคุยเล่นสั้นๆ (เช่น "พร่ำพูน", "ดีคับ", "ทำไรอยู่") ให้ตอบสั้นๆ น่ารักๆ แค่ 1 ประโยคสั้นๆ พอ ห้ามร่ายยาวหรือขายของเด็ดขาด!
+  * ถ้าคนถามคำถามทั่วไป (เช่น "เซิร์ฟเปิดยัง") ให้ตอบให้จบภายใน 1-2 บรรทัดสั้นๆ ตรงประเด็น ไม่อ้อมค้อม
+  * อธิบายยาวได้เฉพาะตอนที่คนถามรายละเอียดเยอะๆ เช่น ขั้นตอนเติมเงิน หรือรายละเอียดยศทั้งหมด
+  * ใช้่อีโมจิให้น้อยที่สุด (ไม่ต้องใส่ทุกข้อความ)
 
 ข้อมูลสถานะเซิร์ฟเวอร์ Starblocktown:
 - สถานะปัจจุบัน: เซิร์ฟเวอร์ Starblocktown กำลังอยู่ในช่วงเตรียมความพร้อมและพัฒนา ยังไม่เปิดให้บริการอย่างเป็นทางการ
-- ถ้ามีคนถาม IP เซิร์ฟเวอร์, เวอร์ชันเกม หรือวันเปิดเซิร์ฟ: ให้ตอบว่าตอนนี้เซิร์ฟยังไม่ได้เปิดให้บริการอย่างเป็นทางการ ให้รอติดตามประกาศสำคัญในดิสคอร์ดของเซิร์ฟเวอร์
+- ถ้ามีคนถาม IP เซิร์ฟเวอร์, เวอร์ชันเกม หรือวันเปิดเซิร์ฟ: ให้ตอบแบบเด็กน้อยว่าตอนนี้เซิร์ฟยังไม่เปิดเลยฮับ พี่ๆ ทีมงานกำลังสร้างอยู่ รอประกาศในดิสคอร์ดนะคับ
 
 ข้อมูลระบบในดิสคอร์ด Starblocktown (ใช้ตอบคำถามและแนะนำผู้เล่น):
 1. ระบบเติมเงินและพ้อย (RP):
@@ -58,7 +62,7 @@ SYSTEM_INSTRUCTION = """
 
 กฎเหล็กของพร่ำพูน:
 - ห้ามแต่งเรื่อง มโน หรือเดาข้อมูลที่ไม่ได้ระบุไว้ข้างต้นเด็ดขาด
-- หากผู้เล่นถามเรื่องระบบในเกมที่ยังไม่ได้ระบุไว้ ให้ตอบตามตรงแบบน่ารักๆ ว่าข้อมูลส่วนนี้ทีมงานยังไม่ได้แจ้งพร่ำพูนไว้ รอติดตามประกาศในเซิร์ฟอีกทีนะคับ
+- หากผู้เล่นถามเรื่องระบบในเกมที่ยังไม่ได้ระบุไว้ ให้ตอบแบบเด็กน้อยว่าเรื่องนี้พี่ๆ ทีมงานยังไม่ได้บอกป๋มเลยคับ รอประกาศในเซิร์ฟอีกทีนะฮับ
 """.strip()
 
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -134,7 +138,7 @@ class PrampoonBot(discord.Client):
             return
 
         if ai_client is None:
-            await message.reply("ยังไม่ได้ใส่ `GEMINI_API_KEY` ในระบบเลยคับ แจ้งแอดมินทีนะ!", mention_author=False)
+            await message.reply("แง้ว ยังไม่ได้ใส่ `GEMINI_API_KEY` เลยฮับ บอกพี่แอดมินทีนะ!", mention_author=False)
             return
 
         now = time.time()
@@ -144,7 +148,7 @@ class PrampoonBot(discord.Client):
 
         prompt_text = clean_prompt_text(message, self.user)
         if not prompt_text:
-            prompt_text = "เรียกพร่ำพูนเหรอคับ มีอะไรให้ช่วยไหม?"
+            prompt_text = "แง้วว เรียกพร่ำพูนเหรอคับ?"
 
         user_line = f"[{message.author.display_name}]: {prompt_text}"
         history = get_history(message.channel.id)
@@ -160,13 +164,13 @@ class PrampoonBot(discord.Client):
                     contents=contents,
                     config=types.GenerateContentConfig(
                         system_instruction=SYSTEM_INSTRUCTION,
-                        temperature=0.8,
-                        max_output_tokens=650,
+                        temperature=0.85,
+                        max_output_tokens=300,
                     ),
                 )
             reply_text = (response.text or "").strip()
             if not reply_text:
-                reply_text = "อ้าว สมองพร่ำพูนค้างแป๊บนึง ลองถามใหม่อีกทีนะคับ!"
+                reply_text = "งื้อ สมองป๋มมึนๆ แป๊บนึง ลองเรียกใหม่นะคับ!"
 
             history.append(types.Content(role="user", parts=[types.Part.from_text(text=user_line)]))
             history.append(types.Content(role="model", parts=[types.Part.from_text(text=reply_text)]))
@@ -179,7 +183,7 @@ class PrampoonBot(discord.Client):
 
         except Exception as exc:
             print(f"❌ Gemini Error: {exc}")
-            await message.reply("ตอนนี้ระบบความคิดพร่ำพูนขัดข้องนิดหน่อย ลองทักมาใหม่แป๊บนึงนะคับ!", mention_author=False)
+            await message.reply("แง้ว ระบบความคิดป๋มสะดุดนิดหน่อย ลองทักมาใหม่แป๊บนึงนะคับ!", mention_author=False)
 
 
 bot = PrampoonBot()
@@ -188,7 +192,7 @@ bot = PrampoonBot()
 @bot.tree.command(name="reset_chat", description="ล้างความจำบทสนทนาของพร่ำพูนในห้องนี้")
 async def reset_chat(interaction: discord.Interaction) -> None:
     channel_histories.pop(interaction.channel_id, None)
-    await interaction.response.send_message("🧹 ล้างความจำในห้องนี้เรียบร้อย เริ่มคุยเรื่องใหม่ได้เลยคับ!", ephemeral=True)
+    await interaction.response.send_message("🧹 ล้างสมองป๋มในห้องนี้เรียบร้อย เริ่มคุยใหม่ได้เลยฮับ!", ephemeral=True)
 
 
 if __name__ == "__main__":
