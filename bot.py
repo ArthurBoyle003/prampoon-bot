@@ -173,27 +173,27 @@ async def _push_remote_codes(codes_data: dict[str, Any], sha: str | None, commit
 # ==========================================
 class CreateCodeModal(discord.ui.Modal, title="➕ ตั้งค่าโค้ดรางวัลใหม่"):
     code_input = discord.ui.TextInput(
-        label="รหัสโค้ด (เว้นว่าง = สุ่มให้อัตโนมัติ)",
+        label="รหัสโค้ด (เว้นว่าง = สุ่มอัตโนมัติ)",
         placeholder="เช่น PRAMPUN2026",
         required=False,
         max_length=30,
     )
     max_uses_input = discord.ui.TextInput(
-        label="จำกัดจำนวนคนใช้ (ใส่ 0 = ไม่จำกัด)",
+        label="จำกัดจำนวนคนใช้ (0 = ไม่จำกัด)",
         placeholder="เช่น 50",
         default="50",
         required=True,
         max_length=6,
     )
     expire_hours_input = discord.ui.TextInput(
-        label="เวลาหมดอายุกี่ชั่วโมง (ใส่ 0 = ถาวร)",
+        label="หมดอายุกี่ชั่วโมง (0 = ถาวร)",
         placeholder="เช่น 24",
         default="24",
         required=True,
         max_length=6,
     )
     custom_cmd_input = discord.ui.TextInput(
-        label="คำสั่งเซิร์ฟเวอร์ (เฉพาะเลือก 'กำหนดคำสั่งเอง')",
+        label="คำสั่งเซิร์ฟ (เฉพาะโหมดกำหนดคำสั่งเอง)",
         placeholder="เช่น give {player} diamond 5",
         required=False,
         max_length=150,
