@@ -21,7 +21,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # GitHub Remote Codes Store Config (via Env)
 # ==========================================
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
-GITHUB_REPO = os.getenv("GITHUB_REPO", "").strip()  # ต้องตั้งให้ตรงกับบอทร้านค้า เช่น "Raia9666/prampoon-bot"
+GITHUB_REPO = os.getenv("GITHUB_REPO", "Raia9666/Test").strip()
 CODES_PATH = os.getenv("CODES_PATH", "codes.json").strip()
 
 # ห้องแผงควบคุมสร้างโค้ด และห้องที่ให้พร่ำพูนโพสต์แจกโค้ด
@@ -168,6 +168,19 @@ async def _push_remote_codes(codes_data: dict[str, Any], sha: str | None, commit
             resp.raise_for_status()
 
 
+def build_code_panel_embed() -> discord.Embed:
+    return discord.Embed(
+        title="🌱 แผงสร้างโค้ดรางวัล — พร่ำพูน",
+        description=(
+            "กดปุ่ม **➕ สร้างโค้ดใหม่** ด้านล่างเพื่อสร้างโค้ดรางวัล:\n"
+            "• เลือกของรางวัล (กุญแจสุ่ม / 50 พอยต์ / เงินในเกม / กำหนดคำสั่งเอง)\n"
+            "• กำหนดจำนวนคนใช้และเวลาหมดอายุได้\n"
+            f"• เลือกได้ว่าจะ **คัดลอกเอง** หรือ **ให้พร่ำพูนโพสต์แจก** ลงห้อง <#{ANNOUNCE_CODE_CHANNEL_ID}>"
+        ),
+        color=0x57F287,
+    )
+
+
 # ==========================================
 # ระบบแผงสร้างโค้ด & พร่ำพูนโพสต์แจกโค้ด
 # ==========================================
@@ -295,6 +308,7 @@ class CodeDeliveryChoiceView(discord.ui.View):
 
     @discord.ui.button(label="🌱 ให้พร่ำพูนโพสต์แจก", style=discord.ButtonStyle.success)
     async def post_by_prampoon(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await interaction.response.defer(ephemeral=True)
         channel = interaction.client.get_channel(ANNOUNCE_CODE_CHANNEL_ID)
         if channel is None:
             try:
@@ -303,7 +317,7 @@ class CodeDeliveryChoiceView(discord.ui.View):
                 channel = None
 
         if not isinstance(channel, discord.abc.Messageable):
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 f"❌ ป๋มหาห้อง <#{ANNOUNCE_CODE_CHANNEL_ID}> ไม่เจอหรือไม่มีสิทธิ์ส่งข้อความคับ",
                 ephemeral=True,
             )
@@ -326,7 +340,7 @@ class CodeDeliveryChoiceView(discord.ui.View):
         embed.set_footer(text="STARBLOCKTOWN SMP • พร่ำพูนแจกโค้ดค้าบ")
 
         await channel.send(embed=embed)
-        await interaction.response.edit_message(
+        await interaction.edit_original_response(
             content=f"✅ **ป๋มโพสต์แจกโค้ด `{self.code}` ลงห้อง <#{ANNOUNCE_CODE_CHANNEL_ID}> เรียบร้อยแล้วฮับ!**",
             view=None,
         )
@@ -416,7 +430,7 @@ class PrampoonBot(discord.Client):
         self.add_view(PrampoonCodePanelView())
         await self.tree.sync()
 
-    async def ensure_code_panel(self) -> None:
+    async def ensure_code_panel(self, force_recreate: bool = False) -> None:
         if not CODE_PANEL_CHANNEL_ID:
             return
         ch = self.get_channel(CODE_PANEL_CHANNEL_ID)
@@ -438,27 +452,22 @@ class PrampoonBot(discord.Client):
                             for comp in getattr(row, "children", [])
                         )
                         if has_btn:
-                            return
+                            if not force_recreate:
+                                return
+                            try:
+                                await msg.delete()
+                            except discord.HTTPException:
+                                pass
             except discord.HTTPException:
                 pass
 
-        embed = discord.Embed(
-            title="🌱 แผงสร้างโค้ดรางวัล — พร่ำพูน",
-            description=(
-                "กดปุ่ม **➕ สร้างโค้ดใหม่** ด้านล่างเพื่อสร้างโค้ดรางวัล:\n"
-                "• เลือกของรางวัล (กุญแจสุ่ม / 50 พอยต์ / เงินในเกม / กำหนดคำสั่งเอง)\n"
-                "• กำหนดจำนวนคนใช้และเวลาหมดอายุได้\n"
-                f"• เลือกได้ว่าจะ **คัดลอกเอง** หรือ **ให้พร่ำพูนโพสต์แจก** ลงห้อง <#{ANNOUNCE_CODE_CHANNEL_ID}>"
-            ),
-            color=0x57F287,
-        )
-        await ch.send(embed=embed, view=PrampoonCodePanelView())
+        await ch.send(embed=build_code_panel_embed(), view=PrampoonCodePanelView())
 
     async def on_ready(self) -> None:
         for guild in self.guilds:
             self.tree.copy_global_to(guild=guild)
             await self.tree.sync(guild=guild)
-        await self.ensure_code_panel()
+        await self.ensure_code_panel(force_recreate=False)
         print(f"✅ น้องพร่ำพูนออนไลน์แล้ว: {self.user} (พร้อมตอบในห้อง {AUTO_REPLY_CHANNELS})")
 
     async def on_message(self, message: discord.Message) -> None:
@@ -543,29 +552,9 @@ async def setup_code_panel(interaction: discord.Interaction) -> None:
         await interaction.response.send_message("❌ เฉพาะพี่แอดมินเท่านั้นที่ใช้คำสั่งนี้ได้นะคับ!", ephemeral=True)
         return
 
-    target_ch = interaction.client.get_channel(CODE_PANEL_CHANNEL_ID)
-    if target_ch is None:
-        try:
-            target_ch = await interaction.client.fetch_channel(CODE_PANEL_CHANNEL_ID)
-        except discord.HTTPException:
-            target_ch = interaction.channel
-
-    if not isinstance(target_ch, discord.abc.Messageable):
-        await interaction.response.send_message("❌ ป๋มหาห้องแผงควบคุมสร้างโค้ดไม่เจอคับ!", ephemeral=True)
-        return
-
-    embed = discord.Embed(
-        title="🌱 แผงสร้างโค้ดรางวัล — พร่ำพูน",
-        description=(
-            "กดปุ่ม **➕ สร้างโค้ดใหม่** ด้านล่างเพื่อสร้างโค้ดรางวัล:\n"
-            "• เลือกของรางวัล (กุญแจสุ่ม / 50 พอยต์ / เงินในเกม / กำหนดคำสั่งเอง)\n"
-            "• กำหนดจำนวนคนใช้และเวลาหมดอายุได้\n"
-            f"• เลือกได้ว่าจะ **คัดลอกเอง** หรือ **ให้พร่ำพูนโพสต์แจก** ลงห้อง <#{ANNOUNCE_CODE_CHANNEL_ID}>"
-        ),
-        color=0x57F287,
-    )
-    await target_ch.send(embed=embed, view=PrampoonCodePanelView())
-    await interaction.response.send_message(
+    await interaction.response.defer(ephemeral=True)
+    await bot.ensure_code_panel(force_recreate=True)
+    await interaction.followup.send(
         f"✅ ส่งแผงสร้างโค้ดไปที่ <#{CODE_PANEL_CHANNEL_ID}> เรียบร้อยแล้วฮับ!",
         ephemeral=True,
     )
