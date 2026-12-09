@@ -1,7 +1,5 @@
 import asyncio
 import os
-import random
-import re
 import time
 from collections import deque
 from typing import Any
@@ -125,46 +123,6 @@ def split_discord_message(text: str, limit: int = 1900) -> list[str]:
     return [c for c in chunks if c]
 
 
-def _build_sticker_addon(guild: discord.Guild | None) -> str:
-    if guild is None or not guild.stickers:
-        return ""
-    available = [s for s in guild.stickers if s.available]
-    if not available:
-        return ""
-    sticker_list = ", ".join(f"{s.name}" for s in available)
-    return (
-        "\n\n[สติกเกอร์ประจำเซิร์ฟเวอร์ที่ใช้ส่งเล่นได้]\n"
-        f"รายชื่อสติกเกอร์ที่มี: {sticker_list}\n"
-        "กติกาการส่งสติกเกอร์: บางครั้ง (เฉพาะจังหวะคุยเล่น ทักทาย หรือตอนสวนกลับแบบผู้ดี ให้เข้ากับอารมณ์ ไม่ต้องส่งทุกข้อความ) "
-        "คุณสามารถแนบแท็ก [STICKER:ชื่อสติกเกอร์] ไว้ท้ายสุดของข้อความได้ 1 อัน (ต้องใช้ชื่อให้ตรงกับรายชื่อที่มีด้านบนเท่านั้น)"
-    )
-
-
-def _extract_sticker(reply_text: str, guild: discord.Guild | None) -> tuple[str, discord.GuildSticker | None]:
-    match = re.search(r"\[STICKER:\s*([^\]]+)\]", reply_text, flags=re.IGNORECASE)
-    if not match:
-        return reply_text, None
-
-    wanted_name = match.group(1).strip().lower()
-    cleaned_text = re.sub(r"\[STICKER:\s*[^\]]+\]", "", reply_text, flags=re.IGNORECASE).strip()
-
-    if guild is None or not guild.stickers:
-        return cleaned_text, None
-
-    available = [s for s in guild.stickers if s.available]
-    for s in available:
-        if s.name.lower() == wanted_name:
-            return cleaned_text, s
-    for s in available:
-        if wanted_name in s.name.lower() or s.name.lower() in wanted_name:
-            return cleaned_text, s
-
-    if available and random.random() < 0.5:
-        return cleaned_text, random.choice(available)
-
-    return cleaned_text, None
-
-
 def _looks_like_help_request(text: str) -> bool:
     keywords = (
         "ปัญหา", "เกิดจาก", "ทำไง", "ยังไง", "ไม่ได้", "ไม่เข้า",
@@ -235,7 +193,6 @@ async def handle_ticket_created(channel: discord.abc.GuildChannel) -> None:
 async def handle_ticket_updated(
     before: discord.abc.GuildChannel, after: discord.abc.GuildChannel
 ) -> None:
-    # ถ้าแอดมินกดรับ Ticket แล้วบอทเปลี่ยนชื่อห้องเป็น claimed- หรือเปลี่ยนสิทธิ์ห้อง
     if not (_is_ticket_channel(before) or _is_ticket_channel(after)):
         return
     if after.id in ticket_claimed_channels:
@@ -262,7 +219,6 @@ def _detect_ticket_claim_from_message(bot: discord.Client, message: discord.Mess
     if not _is_ticket_channel(message.channel):
         return
 
-    # กรณีที่ 1: บอทสร้าง Ticket ส่งข้อความ/Embed แจ้งว่าแอดมินกดรับเรื่องแล้ว
     if message.author.bot:
         if bot.user and message.author.id == bot.user.id:
             return
@@ -273,7 +229,6 @@ def _detect_ticket_claim_from_message(bot: discord.Client, message: discord.Mess
             _mark_ticket_claimed(message.channel.id)
         return
 
-    # กรณีที่ 2: แอดมินหรือทีมงานพิมพ์ข้อความในห้อง Ticket
     if isinstance(message.author, discord.Member):
         perms = message.channel.permissions_for(message.author)
         if perms.administrator or perms.manage_messages or perms.manage_channels:
@@ -287,13 +242,11 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
     if bot.user is None:
         return
 
-    # ตรวจจับทั้งข้อความบอท Ticket และข้อความแอดมินเพื่อหยุดยุ่งกับห้อง Ticket ทันที
     _detect_ticket_claim_from_message(bot, message)
 
     if message.author.bot:
         return
 
-    # ถ้าเป็นห้อง Ticket ที่แอดมินรับเรื่องหรือตอบแล้ว ให้พร่ำพูนเงียบสนิทไม่เข้าไปยุ่งเลย
     is_ticket = _is_ticket_channel(message.channel)
     if is_ticket and message.channel.id in ticket_claimed_channels:
         return
@@ -342,7 +295,6 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
         prompt_text = "เรียกพร่ำพูน"
 
     user_line = f"[{message.author.display_name}]: {prompt_text}"
-    sticker_addon = _build_sticker_addon(message.guild)
 
     if passive_help_trigger:
         contents = [types.Content(role="user", parts=[types.Part.from_text(text=user_line)])]
@@ -352,7 +304,7 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
         contents = list(history) + [
             types.Content(role="user", parts=[types.Part.from_text(text=user_line)])
         ]
-        sys_prompt = f"{SYSTEM_INSTRUCTION}{sticker_addon}"
+        sys_prompt = SYSTEM_INSTRUCTION
 
     try:
         if passive_help_trigger:
@@ -365,10 +317,9 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
                     max_output_tokens=450,
                 ),
             )
-            raw_reply = (response.text or "").strip()
-            if not raw_reply or "[SILENT]" in raw_reply:
+            reply_text = (response.text or "").strip()
+            if not reply_text or "[SILENT]" in reply_text:
                 return
-            reply_text, sticker_obj = raw_reply, None
         else:
             async with message.channel.typing():
                 response = await asyncio.to_thread(
@@ -380,27 +331,19 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
                         max_output_tokens=600,
                     ),
                 )
-            raw_reply = (response.text or "").strip()
-            reply_text, sticker_obj = _extract_sticker(raw_reply, message.guild)
-            if not reply_text and sticker_obj is None:
+            reply_text = (response.text or "").strip()
+            if not reply_text:
                 reply_text = "ขออภัยครับพี่ เมื่อกี้สมองผมสะดุดนิดหน่อย ลองทักมาใหม่อีกทีนะครับ"
 
             history = get_history(message.channel.id)
             history.append(types.Content(role="user", parts=[types.Part.from_text(text=user_line)]))
-            history.append(types.Content(role="model", parts=[types.Part.from_text(text=reply_text or "[ส่งสติกเกอร์]")]))
+            history.append(types.Content(role="model", parts=[types.Part.from_text(text=reply_text)]))
 
-        parts = split_discord_message(reply_text) if reply_text else []
-        if not parts and sticker_obj is not None:
-            await message.reply(stickers=[sticker_obj], mention_author=False)
-        else:
-            for idx, part in enumerate(parts):
-                if idx == 0:
-                    if sticker_obj is not None:
-                        await message.reply(part, stickers=[sticker_obj], mention_author=False)
-                    else:
-                        await message.reply(part, mention_author=False)
-                else:
-                    await message.channel.send(part)
+        for idx, part in enumerate(split_discord_message(reply_text)):
+            if idx == 0:
+                await message.reply(part, mention_author=False)
+            else:
+                await message.channel.send(part)
 
     except Exception as exc:
         print(f"❌ Gemini Error: {exc}")
@@ -413,4 +356,3 @@ def register_ai_commands(tree: app_commands.CommandTree) -> None:
     async def reset_chat(interaction: discord.Interaction) -> None:
         channel_histories.pop(interaction.channel_id, None)
         await interaction.response.send_message("ล้างความจำในห้องนี้เรียบร้อยแล้วครับพี่ เริ่มคุยใหม่ได้เลย", ephemeral=True)
-
