@@ -65,7 +65,7 @@ SYSTEM_INSTRUCTION = """
 - หากผู้เล่นถามเรื่องระบบในเกมที่ยังไม่ได้ระบุไว้ ให้ตอบแบบเด็กน้อยว่าเรื่องนี้พี่ๆ ทีมงานยังไม่ได้บอกป๋มเลยคับ รอประกาศในเซิร์ฟอีกทีนะฮับ
 """.strip()
 
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-3.5-flash-lite"
 MAX_HISTORY_PER_CHANNEL = 15
 COOLDOWN_SECONDS = 2.5
 
@@ -148,7 +148,6 @@ async def handle_ai_message(bot: discord.Client, message: discord.Message) -> No
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
-                    temperature=0.85,
                     max_output_tokens=300,
                 ),
             )
