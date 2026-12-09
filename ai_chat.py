@@ -173,7 +173,7 @@ async def handle_ticket_created(channel: discord.abc.GuildChannel) -> None:
         return
 
     ticket_claimed_channels.discard(channel.id)
-    await asyncio.sleep(1.5)
+    await asyncio.sleep(2.5)
     if channel.id in ticket_claimed_channels:
         return
 
@@ -198,13 +198,12 @@ async def handle_ticket_updated(
     if after.id in ticket_claimed_channels:
         return
 
+    # ไม่จับ overwrites_changed เพราะบอทสร้าง Ticket มักแก้สิทธิ์ห้องตอนเปิดห้องทันที
     name_changed_to_claimed = (
         before.name != after.name
-        and any(word in after.name.lower() for word in ("claim", "รับ", "staff", "admin"))
+        and any(word in after.name.lower() for word in ("claim", "รับเรื่อง", "staff", "admin"))
     )
-    overwrites_changed = before.overwrites != after.overwrites
-
-    if name_changed_to_claimed or overwrites_changed:
+    if name_changed_to_claimed:
         _mark_ticket_claimed(after.id)
 
 
@@ -225,7 +224,12 @@ def _detect_ticket_claim_from_message(bot: discord.Client, message: discord.Mess
         full_text = message.content.lower()
         for emb in message.embeds:
             full_text += f" {(emb.title or '').lower()} {(emb.description or '').lower()}"
-        if any(word in full_text for word in ("claimed", "รับเรื่อง", "รับทริกเก็ต", "รับ ticket", "ดูแลโดย")):
+            for field in emb.fields:
+                full_text += f" {(field.name or '').lower()} {(field.value or '').lower()}"
+        if any(
+            word in full_text
+            for word in ("claimed", "claimed by", "รับเรื่อง", "รับเรื่องโดย", "ได้รับเรื่อง", "รับทริกเก็ต", "รับ ticket", "ดูแลโดย", "handled by")
+        ):
             _mark_ticket_claimed(message.channel.id)
         return
 
